@@ -19,10 +19,15 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v3
+              uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
+
+            - name: Check the workflows
+              # no trigger that runs code from outside, every action pinned
+              # to a commit (.github/check-workflows.sh)
+              run: bash .github/check-workflows.sh
 
             - name: Set up Ruby
-              uses: ruby/setup-ruby@v1
+              uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
               with:
                   ruby-version: "3.2"
                   bundler-cache: true
@@ -31,13 +36,22 @@ jobs:
               run: |
                   gem install kamal -v 2.2.2
 
-            - uses: webfactory/ssh-agent@v0.7.0
-              with:
-                  ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+            - name: Start an SSH agent with the deploy key
+              # What webfactory/ssh-agent did, without a third-party action
+              # next to the key: the later steps reach the agent through
+              # SSH_AUTH_SOCK
+              env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+              run: |
+                  install -d -m 700 ~/.ssh
+                  eval "$(ssh-agent -a "$RUNNER_TEMP/ssh-agent.sock" -s)" > /dev/null
+                  printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - 2> /dev/null
+                  echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+                  echo "SSH_AGENT_PID=$SSH_AGENT_PID" >> "$GITHUB_ENV"
 
             - name: Set up Docker Buildx
               id: buildx
-              uses: docker/setup-buildx-action@v2
+              uses: docker/setup-buildx-action@885d1462b80bc1c1c7f0b00334ad271f09369c55 # v2.10.0
 
             - name: Deploy with Kamal
               env:
