@@ -2,7 +2,7 @@
 
 import { Screenshot } from "@prisma/client";
 import { Banner } from "./Banner";
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Image from "next/image";
 import { Progress } from "@/components/ui/progress";
 import { randomNumberGenerator } from "@/lib/utils";
@@ -68,7 +68,9 @@ export default function Game({
 
     const [processing, setProcessing] = useState(false);
 
-    const moveBanner = (timestamp: number) => {
+    // the same function for the whole game: generator only changes with the
+    // session, so the effect below starts the animation once
+    const moveBanner = useCallback((timestamp: number) => {
         if (timestamp - lastFrameTimeRef.current >= frameInterval) {
             setCurrentBanner((prev) => {
                 const jump = generator() < 0.25;
@@ -93,7 +95,7 @@ export default function Game({
         }
 
         animationFrameRef.current = requestAnimationFrame(moveBanner);
-    };
+    }, [generator, frameInterval]);
 
     const onResponded = async (accepted: boolean) => {
         if (animationFrameRef.current) {
@@ -190,7 +192,7 @@ export default function Game({
                 cancelAnimationFrame(animationFrameRef.current);
             }
         };
-    }, []);
+    }, [moveBanner]);
 
     return (
         <div>
