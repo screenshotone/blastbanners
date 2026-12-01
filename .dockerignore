@@ -1,0 +1,9 @@
+# Only what the build needs: no local secrets, keys or build output
+.env*
+.git
+.github
+.next
+node_modules
+blastbanners
+blastbanners.pub
+*.pem

@@ -4,6 +4,17 @@ image: screenshotone/blastbanners
 builder:
     context: .
     arch: amd64
+    # compiled into the pages, see the Dockerfile
+    args:
+        NEXT_PUBLIC_BASE_URL: https://blastbanners.com
+        NEXT_PUBLIC_PIRSCH_CODE: <%= ENV["NEXT_PUBLIC_PIRSCH_CODE"] %>
+
+# read from .kamal/secrets when the container starts; not in the image
+env:
+    secret:
+        - DATABASE_URL
+        - SCREENSHOTONE_API_ACCESS_KEY
+        - SCREENSHOTONE_API_SECRET_KEY
 
 servers:
     - <%= ENV["TARGET_HOST"] %>

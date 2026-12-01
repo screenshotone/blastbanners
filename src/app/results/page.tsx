@@ -20,10 +20,11 @@ const getMedalEmoji = (index: number) => {
 export default async function ResultsPage({
     searchParams,
 }: {
-    searchParams: { session: string };
+    searchParams: Promise<{ session?: string }>;
 }) {
-    const highlightSession = searchParams.session
-        ? await getGameSession(searchParams.session)
+    const { session: highlightKey } = await searchParams;
+    const highlightSession = highlightKey
+        ? await getGameSession(highlightKey)
         : null;
 
     const sessions = [

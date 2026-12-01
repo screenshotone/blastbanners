@@ -34,7 +34,7 @@ export default function Game({
     sessionKey: string;
 }) {
     const router = useRouter();
-    const animationFrameRef = useRef<number>();
+    const animationFrameRef = useRef<number | undefined>(undefined);
     const lastFrameTimeRef = useRef<number>(0);
     const fps = 30;
     const frameInterval = 1000 / fps;

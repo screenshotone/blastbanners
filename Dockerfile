@@ -7,8 +7,9 @@ RUN apk add --no-cache libc6-compat
 
 WORKDIR /app
 
-COPY package.json yarn.lock* package-lock.json* ./
-RUN npm install
+COPY package.json package-lock.json ./
+# exactly the lockfile's versions, checked against its hashes
+RUN npm ci
 
 FROM base AS builder
 
@@ -17,6 +18,13 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
+
+# Compiled into the pages, so they are build arguments (builder.args in
+# config/deploy.yml). Both are public: the browser gets them. The server's
+# secrets come at runtime from Kamal (env.secret) and never enter the image.
+ARG NEXT_PUBLIC_BASE_URL
+ARG NEXT_PUBLIC_PIRSCH_CODE
+ENV NEXT_PUBLIC_BASE_URL=$NEXT_PUBLIC_BASE_URL NEXT_PUBLIC_PIRSCH_CODE=$NEXT_PUBLIC_PIRSCH_CODE
 
 RUN npm run build
 

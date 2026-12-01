@@ -5,17 +5,19 @@ export const dynamic = "force-dynamic";
 
 export async function POST(
     request: Request,
-    { params }: { params: { session: string } }
+    { params }: { params: Promise<{ session: string }> }
 ) {
+    const { session } = await params;
+
     try {
         const data = (await request.json()) as { score: number };
 
-        await endGameSession(params.session, data.score);
+        await endGameSession(session, data.score);
 
         const redirectUrl =
             process.env.NEXT_PUBLIC_BASE_URL +
             "/results?" +
-            new URLSearchParams({ session: params.session }).toString();
+            new URLSearchParams({ session }).toString();
 
         return NextResponse.json({ redirectUrl });
     } catch (error) {

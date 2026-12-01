@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 export default async function GamePage({
     params,
 }: {
-    params: { session: string };
+    params: Promise<{ session: string }>;
 }) {
-    const { session } = params;
+    const { session } = await params;
 
     const gameSession = await getActiveGameSession(session);
     if (!gameSession) {
